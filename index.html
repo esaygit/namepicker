@@ -3,109 +3,82 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#f6f1e7" />
-    <title>Little Secret — Gift Exchange Draw</title>
+    <meta name="theme-color" content="#f5f7f4" />
+    <meta
+      name="description"
+      content="Draw one name for your gift exchange. Each name can only be picked once."
+    />
+    <title>Little Secret — Gift Exchange</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="/styles.css" />
   </head>
   <body>
-    <main class="page-shell">
+    <div class="page-shell">
       <header class="topbar">
-        <a class="wordmark" href="#" aria-label="Little Secret home">
-          <span class="wordmark-mark" aria-hidden="true">✳</span>
+        <a class="brand" href="#" aria-label="Little Secret home">
+          <span class="brand-mark" aria-hidden="true">✳</span>
           <span>little secret</span>
         </a>
-        <span class="topbar-note">A little help for a lovely exchange</span>
+        <span class="header-label">Gift exchange</span>
       </header>
 
-      <section class="intro" aria-labelledby="page-title">
-        <p class="eyebrow"><span class="eyebrow-line"></span> THE GIFT EXCHANGE DRAW</p>
-        <h1 id="page-title">Give a gift.<br /><em>Keep a secret.</em></h1>
-        <p class="intro-copy">
-          One shared bowl, one name per click. Once a name is drawn, it's gone for good.
-        </p>
-      </section>
-
-      <div class="workspace">
-        <section class="draw-card" aria-live="polite">
-          <div class="card-heading">
-            <div>
-              <p class="step-label" id="step-label">LIVE DRAW <span>/ ONE NAME EACH</span></p>
-              <h2 id="card-title">Ready when you are.</h2>
-            </div>
-            <span class="card-spark" aria-hidden="true">✳</span>
-          </div>
-
-          <div id="draw-panel">
-            <div class="draw-progress">
-              <div class="progress-label">
-                <span>PICKS MADE</span>
-                <span id="progress-count">—</span>
-              </div>
-              <div class="progress-track" aria-hidden="true"><span id="progress-fill"></span></div>
-            </div>
-            <p class="connection-status" id="connection-status" role="status">Connecting to the shared draw…</p>
-            <p class="form-error" id="form-error" role="alert" hidden></p>
-            <button class="button button-primary" id="draw-button" type="button" disabled>
-              <span id="draw-button-label">Pick a name</span><span aria-hidden="true">↗</span>
-            </button>
-
-            <div class="reveal-card" id="reveal-card" hidden>
-              <div class="reveal-topline">
-                <span class="reveal-dot"></span>
-                <span>YOUR DRAW</span>
-              </div>
-              <p class="reveal-recipient" id="reveal-recipient"></p>
-              <p class="reveal-caption">This name has been removed from the bowl.</p>
-              <button class="text-button" id="hide-button" type="button">Hide this name</button>
-            </div>
-            <div class="all-done" id="all-done" hidden>
-              <span aria-hidden="true">✳</span>
-              <p>The bowl is empty.</p>
-              <span class="all-done-note">Every name has been drawn.</span>
-            </div>
-          </div>
-
-          <p class="storage-notice" id="storage-notice">
-            <span aria-hidden="true">⌂</span>
-            Draws are shared live across devices. Each name can only be picked once.
-          </p>
+      <main class="main-content">
+        <section class="welcome" aria-labelledby="page-title">
+          <p class="eyebrow"><span aria-hidden="true"></span> A LITTLE SURPRISE</p>
+          <h1 id="page-title">Who will you get?</h1>
+          <p class="welcome-copy">Draw one name for your gift. Then pass the link along.</p>
         </section>
 
-        <aside class="side-note">
-          <div class="note-illustration" aria-hidden="true">
-            <span class="ribbon ribbon-vertical"></span>
-            <span class="ribbon ribbon-horizontal"></span>
-            <span class="gift-lid"></span>
-            <span class="gift-box"></span>
-            <span class="gift-bow bow-left"></span>
-            <span class="gift-bow bow-right"></span>
-            <span class="gift-knot"></span>
+        <section class="draw-card" aria-label="Gift name draw">
+          <div class="draw-card-top">
+            <div>
+              <p class="progress-label">Names drawn</p>
+              <p class="progress-count" id="progress-count">—</p>
+            </div>
+            <span class="card-mark" aria-hidden="true">✳</span>
           </div>
-          <div class="note-copy">
-            <p class="note-kicker">A shared bowl for everyone</p>
-            <p>
-              The organizer adds the names to Supabase before sharing this page. Anyone with
-              the link can draw, so share it with your group and take just one name each.
-            </p>
+
+          <div class="progress-track" aria-hidden="true">
+            <span id="progress-fill"></span>
           </div>
-          <div class="side-footer">
-            <span>MADE FOR THE MOMENT</span>
-            <span>01 — ∞</span>
+
+          <p class="connection-status" id="connection-status" role="status">
+            Getting everything ready…
+          </p>
+          <p class="form-error" id="form-error" role="alert" hidden></p>
+
+          <button class="draw-button" id="draw-button" type="button" disabled>
+            <span id="draw-button-label">Draw a name</span>
+            <span class="button-arrow" aria-hidden="true">↗</span>
+          </button>
+
+          <div class="reveal-card" id="reveal-card" aria-live="polite" hidden>
+            <p class="reveal-label">Your person</p>
+            <p class="reveal-name" id="reveal-recipient"></p>
+            <p class="reveal-caption">Keep it a secret.</p>
+            <button class="hide-button" id="hide-button" type="button">Hide name</button>
           </div>
-        </aside>
-      </div>
+
+          <div class="all-done" id="all-done" hidden>
+            <span class="done-mark" aria-hidden="true">✓</span>
+            <p>All names have been drawn.</p>
+            <span>Thanks for taking part!</span>
+          </div>
+        </section>
+
+        <p class="gentle-reminder">Please draw once, remember your person, and pass it on.</p>
+      </main>
 
       <footer class="page-footer">
-        <span>GOOD GIFTS. GREAT SECRETS.</span>
-        <span>ONE SHARED DRAW · NO REPEATS</span>
+        <span>Made for your gift exchange</span>
+        <span aria-hidden="true">✳</span>
       </footer>
-    </main>
+    </div>
     <script type="module" src="/app.js"></script>
   </body>
 </html>

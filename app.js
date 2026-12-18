@@ -41,7 +41,7 @@ function renderProgress(total, remaining) {
   allDone.hidden = total === 0 || remaining !== 0;
   drawButton.disabled = isDrawing || total === 0 || remaining === 0;
   drawButtonLabel.textContent =
-    total === 0 ? "Waiting for names" : remaining === 0 ? "All names drawn" : "Pick a name";
+    total === 0 ? "Not ready yet" : remaining === 0 ? "All names drawn" : "Draw a name";
 }
 
 function revealName(name) {
@@ -91,8 +91,8 @@ async function refreshStatus() {
   renderProgress(total, remaining);
   connectionStatus.textContent =
     total === 0
-      ? "The draw pool is connected. The organizer still needs to add names."
-      : "Connected to the shared draw.";
+      ? "The host is getting the names ready."
+      : "Ready when you are.";
   connectionStatus.classList.remove("status-error");
 }
 
@@ -101,7 +101,7 @@ async function performDraw(requestId) {
   drawButton.disabled = true;
   drawButtonLabel.textContent = "Drawing…";
   clearError();
-  connectionStatus.textContent = "Choosing one name from the shared bowl…";
+  connectionStatus.textContent = "Picking a name…";
 
   try {
     const { data, error } = await supabase.rpc("draw_random_name", {
@@ -133,12 +133,12 @@ async function performDraw(requestId) {
     }
     connectionStatus.textContent =
       data.name === null
-        ? "The shared draw is complete."
-        : "Your name has been picked and removed from the bowl.";
+        ? "All names have been drawn."
+        : "Your person has been picked. Keep it a secret.";
   } catch (error) {
     console.error("Unable to draw a name from Supabase.", error);
-    showError("The draw couldn't be completed. Check your connection and try again.");
-    connectionStatus.textContent = "The shared draw is temporarily unavailable.";
+    showError("Couldn't draw a name. Please try again.");
+    connectionStatus.textContent = "The draw isn't available right now.";
   } finally {
     isDrawing = false;
     drawButton.disabled = totalNames === 0 || remainingNames === 0;
@@ -157,8 +157,8 @@ async function startDraw() {
 
 async function initialize() {
   if (!VITE_SUPABASE_URL || !VITE_SUPABASE_PUBLISHABLE_KEY) {
-    showError("Supabase settings are missing. Check the VITE_* environment variables.");
-    connectionStatus.textContent = "The shared draw isn't configured.";
+    showError("This draw isn't ready yet. Please try again later.");
+    connectionStatus.textContent = "The draw isn't ready yet.";
     drawButton.disabled = true;
     return;
   }
@@ -167,8 +167,8 @@ async function initialize() {
     supabase = createClient(VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY);
   } catch (error) {
     console.error("Invalid Supabase configuration.", error);
-    showError("The Supabase URL or publishable key is invalid.");
-    connectionStatus.textContent = "The shared draw isn't configured correctly.";
+    showError("Something went wrong. Please try again later.");
+    connectionStatus.textContent = "The draw isn't ready yet.";
     drawButton.disabled = true;
     return;
   }
@@ -179,8 +179,8 @@ async function initialize() {
     await refreshStatus();
   } catch (error) {
     console.error("Unable to connect to the shared draw in Supabase.", error);
-    showError("Couldn't connect to the shared draw. Try refreshing the page.");
-    connectionStatus.textContent = "The shared draw is unavailable.";
+    showError("Couldn't load the draw. Please refresh and try again.");
+    connectionStatus.textContent = "The draw isn't available right now.";
     drawButton.disabled = true;
   }
 
@@ -192,7 +192,7 @@ async function initialize() {
       await refreshStatus();
     } catch (error) {
       console.error("Unable to refresh the shared draw status.", error);
-      connectionStatus.textContent = "Can't refresh the shared draw right now.";
+      connectionStatus.textContent = "Can't update the count right now.";
       connectionStatus.classList.add("status-error");
     }
   }, 15000);
