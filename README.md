@@ -1,18 +1,18 @@
 # Little Secret
 
-A shared, browser-based gift name draw. Supabase holds the pool and guarantees each name is drawn only once, including when people click from different devices at the same time.
+A shared gift name draw. Each person enters their name and gets one assigned recipient. Names match regardless of capitalization. Each recipient is used once, and nobody is assigned themselves.
 
 ## Set up Supabase
 
-1. In Supabase, open **SQL Editor** and run [`supabase/schema.sql`](./supabase/schema.sql).
-2. When the participant list is ready, add names in SQL Editor:
+1. In Supabase, open **SQL Editor** and run [`supabase/schema.sql`](./supabase/schema.sql). You can run it again to update an existing setup.
+2. Before anyone draws, add all participant names in SQL Editor. Names must be unique, even if capitalization is ignored:
 
    ```sql
    insert into public.gift_name_pool (name)
    values ('Avery'), ('Jordan'), ('Riley');
    ```
 
-3. Give everyone the GitHub Pages link. Each click draws and removes one random name. Anyone with the link can draw, so share it only with the group.
+3. Give everyone the GitHub Pages link. Each person types their own name and taps **See my person**. If they return later and enter the same name, they’ll see the same recipient.
 
 To clear the pool and all draws before a new exchange:
 
@@ -40,4 +40,4 @@ The workflow in `.github/workflows/deploy.yml` builds the Vite site for the `nam
 
 The workflow expects the repository's default deployment branch to be `main`. If you already have another Pages deployment workflow, disable or update it so two workflows do not compete to deploy.
 
-The public link is not participant authentication: anyone who gets it can draw a name. The database prevents duplicate draws and hides the remaining names, but it does not prevent someone from clicking more than once.
+The link does not verify who is using it. Anyone with the link could enter another participant’s name, so only share it with the group.

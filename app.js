@@ -1,9 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 
-const STORAGE_PENDING_KEY = "little-secret-pending-draw";
-const STORAGE_LAST_KEY = "little-secret-last-draw";
 const { VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY } = import.meta.env;
 
+const participantName = document.querySelector("#participant-name");
 const drawButton = document.querySelector("#draw-button");
 const drawButtonLabel = document.querySelector("#draw-button-label");
 const formError = document.querySelector("#form-error");
@@ -18,6 +17,11 @@ let supabase;
 let totalNames = 0;
 let remainingNames = 0;
 let isDrawing = false;
+let resultForName = "";
+
+function normalizedName(name) {
+  return name.trim().toLowerCase();
+}
 
 function showError(message) {
   formError.textContent = message;
@@ -31,6 +35,12 @@ function clearError() {
   connectionStatus.classList.remove("status-error");
 }
 
+function updateButton() {
+  const ready = totalNames >= 2 && participantName.value.trim().length > 0;
+  drawButton.disabled = isDrawing || !ready;
+  drawButtonLabel.textContent = totalNames < 2 ? "Not ready yet" : "See my person";
+}
+
 function renderProgress(total, remaining) {
   totalNames = total;
   remainingNames = remaining;
@@ -39,36 +49,13 @@ function renderProgress(total, remaining) {
   progressCount.textContent = `${picked} / ${total}`;
   progressFill.style.width = total === 0 ? "0%" : `${(picked / total) * 100}%`;
   allDone.hidden = total === 0 || remaining !== 0;
-  drawButton.disabled = isDrawing || total === 0 || remaining === 0;
-  drawButtonLabel.textContent =
-    total === 0 ? "Not ready yet" : remaining === 0 ? "All names drawn" : "Draw a name";
+  updateButton();
 }
 
-function revealName(name) {
+function revealName(name, enteredName) {
   revealRecipient.textContent = name;
+  resultForName = normalizedName(enteredName);
   revealCard.hidden = false;
-}
-
-function savePendingDraw(requestId) {
-  window.sessionStorage.setItem(STORAGE_PENDING_KEY, requestId);
-}
-
-function clearPendingDraw() {
-  window.sessionStorage.removeItem(STORAGE_PENDING_KEY);
-}
-
-function restoreLastDraw() {
-  try {
-    const saved = window.sessionStorage.getItem(STORAGE_LAST_KEY);
-    if (!saved) return;
-    const result = JSON.parse(saved);
-    if (typeof result.name === "string" && result.name.length > 0) {
-      revealName(result.name);
-    }
-  } catch (error) {
-    window.sessionStorage.removeItem(STORAGE_LAST_KEY);
-    console.error("Unable to restore the most recent draw.", error);
-  }
 }
 
 async function refreshStatus() {
@@ -79,130 +66,150 @@ async function refreshStatus() {
     !Number.isSafeInteger(Number(data.total)) ||
     !Number.isSafeInteger(Number(data.remaining))
   ) {
-    throw new Error("Supabase returned an invalid draw status.");
+    throw new Error("The draw returned an invalid count.");
   }
 
   const total = Number(data.total);
   const remaining = Number(data.remaining);
   if (total < 0 || remaining < 0 || remaining > total) {
-    throw new Error("Supabase returned inconsistent draw counts.");
+    throw new Error("The draw returned an invalid count.");
   }
 
   renderProgress(total, remaining);
   connectionStatus.textContent =
     total === 0
       ? "The host is getting the names ready."
-      : "Ready when you are.";
+      : total < 2
+        ? "At least two names are needed."
+        : "Ready when you are.";
   connectionStatus.classList.remove("status-error");
 }
 
-async function performDraw(requestId) {
+function showDrawError(code) {
+  const messages = {
+    name_required: "Enter your name first.",
+    name_not_found: "We couldn't find that name. Check the spelling and try again.",
+    not_enough_names: "There aren't enough names to start the draw yet.",
+    draw_setup: "The draw isn't ready yet. Please ask the host for help.",
+  };
+  showError(messages[code] || "Couldn't draw a name. Please try again.");
+}
+
+async function drawForParticipant() {
+  const enteredName = participantName.value.trim();
+  if (!enteredName) {
+    showError("Enter your name first.");
+    participantName.focus();
+    return;
+  }
+
   isDrawing = true;
-  drawButton.disabled = true;
-  drawButtonLabel.textContent = "Drawing…";
   clearError();
-  connectionStatus.textContent = "Picking a name…";
+  updateButton();
+  connectionStatus.textContent = "Finding your name…";
 
   try {
     const { data, error } = await supabase.rpc("draw_random_name", {
-      p_request_id: requestId,
+      p_drawer_name: enteredName,
     });
     if (error) throw error;
+    if (!data || typeof data !== "object") {
+      throw new Error("The draw returned an invalid result.");
+    }
+
+    if (typeof data.error === "string") {
+      showDrawError(data.error);
+      return;
+    }
+
     if (
-      !data ||
-      typeof data !== "object" ||
+      typeof data.name !== "string" ||
+      data.name.length === 0 ||
       !Number.isSafeInteger(Number(data.total)) ||
       !Number.isSafeInteger(Number(data.remaining)) ||
       Number(data.total) < 0 ||
       Number(data.remaining) < 0 ||
       Number(data.remaining) > Number(data.total) ||
-      (data.name !== null && typeof data.name !== "string")
+      typeof data.already_drawn !== "boolean"
     ) {
-      throw new Error("Supabase returned an invalid draw result.");
+      throw new Error("The draw returned an invalid result.");
     }
 
-    clearPendingDraw();
     renderProgress(Number(data.total), Number(data.remaining));
-    if (typeof data.name === "string" && data.name.length > 0) {
-      window.sessionStorage.setItem(STORAGE_LAST_KEY, JSON.stringify({ name: data.name }));
-      revealName(data.name);
-      document.querySelector("#hide-button").focus();
-    } else {
-      revealCard.hidden = true;
-      window.sessionStorage.removeItem(STORAGE_LAST_KEY);
-    }
-    connectionStatus.textContent =
-      data.name === null
-        ? "All names have been drawn."
-        : "Your person has been picked. Keep it a secret.";
+    revealName(data.name, enteredName);
+    connectionStatus.textContent = data.already_drawn
+      ? "You already drew. This is the same name."
+      : "Your person is ready. Keep it a secret.";
+    document.querySelector("#hide-button").focus();
   } catch (error) {
-    console.error("Unable to draw a name from Supabase.", error);
+    console.error("Unable to complete the name draw.", error);
     showError("Couldn't draw a name. Please try again.");
     connectionStatus.textContent = "The draw isn't available right now.";
   } finally {
     isDrawing = false;
-    drawButton.disabled = totalNames === 0 || remainingNames === 0;
-    if (remainingNames > 0 && drawButtonLabel.textContent === "Drawing…") {
-      drawButtonLabel.textContent = "Pick a name";
-    }
+    updateButton();
   }
 }
 
-async function startDraw() {
-  const requestId =
-    window.sessionStorage.getItem(STORAGE_PENDING_KEY) || window.crypto.randomUUID();
-  savePendingDraw(requestId);
-  await performDraw(requestId);
+function handleNameInput() {
+  clearError();
+  if (
+    !revealCard.hidden &&
+    normalizedName(participantName.value) !== resultForName
+  ) {
+    revealCard.hidden = true;
+    resultForName = "";
+  }
+  updateButton();
+}
+
+function hideName() {
+  revealCard.hidden = true;
+  resultForName = "";
+  participantName.value = "";
+  clearError();
+  updateButton();
+  participantName.focus();
 }
 
 async function initialize() {
   if (!VITE_SUPABASE_URL || !VITE_SUPABASE_PUBLISHABLE_KEY) {
     showError("This draw isn't ready yet. Please try again later.");
     connectionStatus.textContent = "The draw isn't ready yet.";
-    drawButton.disabled = true;
     return;
   }
 
   try {
     supabase = createClient(VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY);
   } catch (error) {
-    console.error("Invalid Supabase configuration.", error);
+    console.error("Invalid draw settings.", error);
     showError("Something went wrong. Please try again later.");
     connectionStatus.textContent = "The draw isn't ready yet.";
-    drawButton.disabled = true;
     return;
   }
-
-  restoreLastDraw();
 
   try {
     await refreshStatus();
   } catch (error) {
-    console.error("Unable to connect to the shared draw in Supabase.", error);
+    console.error("Unable to load the draw.", error);
     showError("Couldn't load the draw. Please refresh and try again.");
     connectionStatus.textContent = "The draw isn't available right now.";
-    drawButton.disabled = true;
   }
-
-  const pendingRequest = window.sessionStorage.getItem(STORAGE_PENDING_KEY);
-  if (pendingRequest) await performDraw(pendingRequest);
 
   window.setInterval(async () => {
     try {
       await refreshStatus();
     } catch (error) {
-      console.error("Unable to refresh the shared draw status.", error);
+      console.error("Unable to update the draw count.", error);
       connectionStatus.textContent = "Can't update the count right now.";
       connectionStatus.classList.add("status-error");
     }
   }, 15000);
 }
 
-drawButton.addEventListener("click", startDraw);
-document.querySelector("#hide-button").addEventListener("click", () => {
-  revealCard.hidden = true;
-  window.sessionStorage.removeItem(STORAGE_LAST_KEY);
-});
+participantName.addEventListener("input", handleNameInput);
+drawButton.addEventListener("click", drawForParticipant);
+document.querySelector("#hide-button").addEventListener("click", hideName);
 
 renderProgress(0, 0);
 initialize();

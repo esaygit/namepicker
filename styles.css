@@ -61,6 +61,13 @@ h1 {
   line-height: 1.08;
 }
 
+.welcome-copy {
+  margin: 12px auto 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
 .draw-card {
   padding: 26px;
   overflow: hidden;
@@ -119,9 +126,51 @@ h1 {
   transition: width 350ms ease;
 }
 
+.name-field {
+  margin-top: 24px;
+}
+
+.name-field label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.name-field input {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  outline: none;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.name-field input::placeholder {
+  color: #a0aaa2;
+}
+
+.name-field input:focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 3px rgba(46, 100, 72, 0.12);
+}
+
+.input-help {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
+
 .connection-status {
-  min-height: 21px;
-  margin: 19px 0 14px;
+  min-height: 18px;
+  margin: 16px 0 12px;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.6;

@@ -22,6 +22,7 @@
       <main class="main-content">
         <section class="welcome" aria-labelledby="page-title">
           <h1 id="page-title">Who will you get?</h1>
+          <p class="welcome-copy">Enter your name to see who you’re giving to.</p>
         </section>
 
         <section class="draw-card" aria-label="Gift name draw">
@@ -37,21 +38,37 @@
             <span id="progress-fill"></span>
           </div>
 
+          <div class="name-field">
+            <label for="participant-name">Your name</label>
+            <input
+              id="participant-name"
+              name="participant-name"
+              type="text"
+              maxlength="120"
+              autocomplete="name"
+              placeholder="Type your name"
+              aria-describedby="name-help"
+            />
+            <p class="input-help" id="name-help">
+              Use the name your host added. Uppercase or lowercase both work.
+            </p>
+          </div>
+
           <p class="connection-status" id="connection-status" role="status">
             Getting everything ready…
           </p>
           <p class="form-error" id="form-error" role="alert" hidden></p>
 
           <button class="draw-button" id="draw-button" type="button" disabled>
-            <span id="draw-button-label">Draw a name</span>
+            <span id="draw-button-label">See my person</span>
             <span class="button-arrow" aria-hidden="true">↗</span>
           </button>
 
           <div class="reveal-card" id="reveal-card" aria-live="polite" hidden>
-            <p class="reveal-label">Your person</p>
+            <p class="reveal-label">You’re giving to</p>
             <p class="reveal-name" id="reveal-recipient"></p>
             <p class="reveal-caption">Keep it a secret.</p>
-            <button class="hide-button" id="hide-button" type="button">Hide name</button>
+            <button class="hide-button" id="hide-button" type="button">Hide my person</button>
           </div>
 
           <div class="all-done" id="all-done" hidden>
