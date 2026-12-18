@@ -41,36 +41,6 @@ button {
   margin: 0 auto;
 }
 
-.topbar {
-  display: flex;
-  min-height: 76px;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--line);
-}
-
-.brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  color: var(--ink);
-  font-size: 17px;
-  font-weight: 700;
-  letter-spacing: -0.6px;
-  text-decoration: none;
-}
-
-.brand-mark {
-  color: var(--green);
-  font-size: 19px;
-}
-
-.header-label {
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 500;
-}
-
 .main-content {
   width: min(100%, 460px);
   margin: auto;
@@ -83,38 +53,12 @@ button {
   text-align: center;
 }
 
-.eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 15px;
-  color: var(--green);
-  font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.13em;
-}
-
-.eyebrow span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--green);
-}
-
 h1 {
   margin: 0;
   font-size: clamp(36px, 6vw, 48px);
   font-weight: 600;
   letter-spacing: -2px;
   line-height: 1.08;
-}
-
-.welcome-copy {
-  max-width: 350px;
-  margin: 13px auto 0;
-  color: var(--muted);
-  font-size: 14px;
-  line-height: 1.65;
 }
 
 .draw-card {
@@ -317,34 +261,6 @@ h1 {
   font-weight: 600;
 }
 
-.all-done > span:last-child {
-  color: var(--muted);
-  font-size: 12px;
-}
-
-.gentle-reminder {
-  margin: 19px 0 0;
-  color: var(--muted);
-  font-size: 12px;
-  line-height: 1.6;
-  text-align: center;
-}
-
-.page-footer {
-  display: flex;
-  min-height: 62px;
-  align-items: center;
-  justify-content: space-between;
-  border-top: 1px solid var(--line);
-  color: #909a92;
-  font-size: 11px;
-}
-
-.page-footer span:last-child {
-  color: var(--green);
-  font-size: 15px;
-}
-
 [hidden] {
   display: none !important;
 }
@@ -374,10 +290,6 @@ h1 {
 @media (max-width: 600px) {
   .page-shell {
     width: calc(100% - 36px);
-  }
-
-  .topbar {
-    min-height: 66px;
   }
 
   .main-content {
